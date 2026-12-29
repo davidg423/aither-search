@@ -10,7 +10,7 @@ from html.parser import HTMLParser
 from pathlib import Path
 
 BASE = "https://aither-search.vercel.app"
-PAGES = ["/", "/website-improvements.html", "/local-business-ai-search-guide.html"]
+PAGES = ["/", "/website-improvements.html", "/local-business-ai-search-guide.html", "/example-website-review.html"]
 
 
 class Page(HTMLParser):

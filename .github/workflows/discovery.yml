@@ -9,6 +9,7 @@ on:
       - 'index.html'
       - 'website-improvements.html'
       - 'local-business-ai-search-guide.html'
+      - 'example-website-review.html'
       - 'sitemap.xml'
       - 'robots.txt'
 jobs:
