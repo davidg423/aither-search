@@ -1,0 +1,29 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex"><title>Discovery Dashboard | Aither Search</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f5f0;color:#21352a;font:16px/1.55 system-ui,sans-serif}main{max-width:960px;margin:auto;padding:32px 20px}header{margin-bottom:24px}h1{font:clamp(36px,6vw,58px)/1.1 Georgia,serif;margin:10px 0}h2{font:30px Georgia,serif}small{color:#43634f;letter-spacing:.12em;font-weight:700}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px}.card,section{background:white;border:1px solid #d5dfd4;border-radius:10px;padding:20px}section{margin:16px 0}.ok{color:#246342}.issue,.error{color:#a13c24}.unknown{color:#655c45}button{background:#315f48;color:white;border:0;border-radius:6px;padding:10px 16px;font:inherit;cursor:pointer}a{color:#315f48}li{margin:10px 0}p{margin:8px 0} .muted{color:#526158}
+</style></head><body><main><header><small>AITHER SEARCH · DISCOVERY</small><h1>Discovery dashboard</h1><p class="muted">Public website checks and measurement status.</p><button id="refresh">Refresh live checks</button> <span id="time" role="status"></span></header>
+<div class="grid" id="cards"></div><section><h2>Live website checks</h2><ul id="checks"></ul></section>
+<section><h2>Search and AI reporting</h2><p>Google Search Console and Bing Webmaster indexing data require verified account access. IndexNow notifications do not guarantee indexing.</p><p>Chatbot recommendations require collected answers to fixed, unbranded questions. No recommendation rate is available here yet.</p></section>
+<section><h2>Next actions</h2><ol><li>Verify the URL prefix in Google Search Console and submit the sitemap.</li><li>Verify the site in Bing Webmaster Tools.</li><li>Check the scheduled discovery workflow in GitHub Actions.</li><li>Collect chatbot answers and record citations and recommendations separately.</li></ol><a href="/">Back to Aither Search</a></section>
+<script>
+const paths=['/','/website-improvements.html','/local-business-ai-search-guide.html'];
+const el=id=>document.getElementById(id);
+function item(tag,text,cls){const n=document.createElement(tag);n.textContent=text;if(cls)n.className=cls;return n}
+async function refresh(){
+el('refresh').disabled=true;el('time').textContent='Checking…';el('checks').replaceChildren();el('cards').replaceChildren();
+let good=0,results=[];
+for(const path of [...paths,'/robots.txt','/sitemap.xml']){
+try{const r=await fetch(path,{cache:'no-store'});const body=await r.text();let ok=r.ok;
+if(path==='/sitemap.xml')ok=ok&&paths.every(p=>body.includes(location.origin+p+'<'));
+if(path==='/robots.txt')ok=ok&&body.includes('Sitemap: '+location.origin+'/sitemap.xml');
+if(paths.includes(path))ok=ok&&body.includes('rel="canonical"');
+if(ok)good++;results.push([path,ok?'OK':'Review',r.status]);}
+catch{results.push([path,'Unavailable','—']);}}
+for(const [path,state,http] of results)el('checks').append(item('li',path+' · '+state+' · HTTP '+http,state==='OK'?'ok':'issue'));
+for(const [title,value,cls] of [['Public checks',good+'/'+results.length+' passing',good===results.length?'ok':'issue'],['Google indexing','Not connected','unknown'],['Bing indexing','Not connected','unknown'],['AI recommendations','Not measured','unknown']]){
+const c=item('div','','card');c.append(item('small',title.toUpperCase()),item('p',value,cls));el('cards').append(c);}
+el('time').textContent='Checked '+new Date().toLocaleString();el('refresh').disabled=false;
+}
+el('refresh').addEventListener('click',refresh);refresh();
+</script></main></body></html>

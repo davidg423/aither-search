@@ -1,0 +1,27 @@
+name: Discovery monitoring
+on:
+  schedule:
+    - cron: '17 13 * * *'
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'index.html'
+      - 'website-improvements.html'
+      - 'local-business-ai-search-guide.html'
+      - 'sitemap.xml'
+      - 'robots.txt'
+jobs:
+  monitor:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check public discovery endpoints
+        run: python3 scripts/discovery.py
+      - name: Notify IndexNow on content changes
+        if: github.event_name == 'push'
+        run: python3 scripts/discovery.py --notify
+      - uses: actions/upload-artifact@v4
+        with:
+          name: discovery-status
+          path: discovery-status.json
